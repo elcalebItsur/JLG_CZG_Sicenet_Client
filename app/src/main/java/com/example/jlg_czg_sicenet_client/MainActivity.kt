@@ -30,19 +30,19 @@ class MainActivity : ComponentActivity() {
 
     // Launcher para solicitar múltiples permisos
     private val requestPermissionLauncher = registerForActivityResult(
-        ActivityResultContracts.RequestMultiplePermissions()
+        ActivityResultContracts.RequestMultiplePermissions() // Solicitar múltiples permisos
     ) { permissions ->
-        val readGranted = permissions["com.example.jlg_czg_sicenet.permission.READ"] ?: false
-        val writeGranted = permissions["com.example.jlg_czg_sicenet.permission.WRITE"] ?: false
+        val readGranted = permissions["com.example.jlg_czg_sicenet.permission.READ"] ?: false // Leer
+        val writeGranted = permissions["com.example.jlg_czg_sicenet.permission.WRITE"] ?: false // Escribir
         
-        if (readGranted && writeGranted) {
-            Toast.makeText(this, "Permisos concedidos", Toast.LENGTH_SHORT).show()
+        if (readGranted && writeGranted) { // Si ambos están concedidos
+            Toast.makeText(this, "Permisos concedidos", Toast.LENGTH_SHORT).show() // Mostrar mensaje de éxito en Toast
         } else {
-            Toast.makeText(this, "Permisos denegados por el usuario", Toast.LENGTH_LONG).show()
+            Toast.makeText(this, "Permisos denegados por el usuario", Toast.LENGTH_LONG).show() // Mostrar mensaje de error en Toast
         }
     }
 
-    override fun onCreate(savedInstanceState: Bundle?) {
+    override fun onCreate(savedInstanceState: Bundle?) { // Crear actividad principal de la app cliente con Compose
         super.onCreate(savedInstanceState)
         setContent {
             MaterialTheme {
@@ -57,7 +57,7 @@ class MainActivity : ComponentActivity() {
     }
 
     @Composable
-    fun ClientScreen() {
+    fun ClientScreen() { // Pantalla de la app cliente con Compose
         var resultText by remember { mutableStateOf("Toca un botón para iniciar la prueba...") }
         val scrollState = rememberScrollState()
 
@@ -74,15 +74,15 @@ class MainActivity : ComponentActivity() {
 
             // 1. SOLICITAR PERMISOS
             Button(
-                onClick = { checkAndRequestPermissions() },
+                onClick = { checkAndRequestPermissions() }, // Solicitar permisos al hacer click en el botón
                 modifier = Modifier.fillMaxWidth().padding(bottom = 8.dp)
             ) {
-                Text("1. Solicitar Permisos (Seguridad)")
+                Text("1. Solicitar Permisos (Seguridad)") // Botón para solicitar permisos
             }
 
             // 2. CONSULTAR CARGA
             Button(
-                onClick = { resultText = queryProvider(CONTENT_URI_CARGA, "CARGA") },
+                onClick = { resultText = queryProvider(CONTENT_URI_CARGA, "CARGA") }, // Consultar carga académica al hacer click en el botón
                 modifier = Modifier.fillMaxWidth().padding(bottom = 8.dp)
             ) {
                 Text("2. Consultar Carga Académica")
@@ -126,24 +126,31 @@ class MainActivity : ComponentActivity() {
         }
     }
 
-    private fun checkAndRequestPermissions() {
-        val permissionsToRequest = mutableListOf<String>()
-        
+    // Solicitar permisos al usuario
+    private fun checkAndRequestPermissions() { // Solicitar permisos al usuario si no están concedidos
+        val permissionsToRequest = mutableListOf<String>() // Lista de permisos a solicitar
+
+        // Verificar si los permisos ya están concedidos
         if (ContextCompat.checkSelfPermission(this, "com.example.jlg_czg_sicenet.permission.READ") != PackageManager.PERMISSION_GRANTED) {
-            permissionsToRequest.add("com.example.jlg_czg_sicenet.permission.READ")
+            permissionsToRequest.add("com.example.jlg_czg_sicenet.permission.READ") // Si no están concedidos, agregar a la lista de permisos a solicitar
         }
+        // Verificar si los permisos ya están concedidos
         if (ContextCompat.checkSelfPermission(this, "com.example.jlg_czg_sicenet.permission.WRITE") != PackageManager.PERMISSION_GRANTED) {
-            permissionsToRequest.add("com.example.jlg_czg_sicenet.permission.WRITE")
+            permissionsToRequest.add("com.example.jlg_czg_sicenet.permission.WRITE") // Si no están concedidos, agregar a la lista de permisos a solicitar
         }
 
+        // Si hay permisos a solicitar, solicitarlos al usuario
         if (permissionsToRequest.isNotEmpty()) {
-            requestPermissionLauncher.launch(permissionsToRequest.toTypedArray())
-        } else {
-            Toast.makeText(this, "Los permisos ya están concedidos", Toast.LENGTH_SHORT).show()
+            requestPermissionLauncher.launch(permissionsToRequest.toTypedArray()) // Solicitar permisos al usuario
+        } else { // Si ya están concedidos, mostrar mensaje de éxito en Toast
+            Toast.makeText(this, "Los permisos ya están concedidos", Toast.LENGTH_SHORT).show() // Mostrar mensaje de éxito en Toast
         }
     }
 
-    private fun queryProvider(uri: Uri, label: String): String {
+
+    //
+    private fun queryProvider(uri: Uri, label: String): String { // Consultar el Content Provider de la app principal
+        // Intentar acceder al Content Provider
         return try {
             val cursor = contentResolver.query(
                 uri,
@@ -153,44 +160,46 @@ class MainActivity : ComponentActivity() {
                 null
             )
 
-            if (cursor == null) {
+            if (cursor == null) { // Si no se pudo acceder al Content Provider, mostrar mensaje de error en Toast
                 return "Error: No se pudo acceder al Content Provider. ¿La app principal está instalada?"
             }
 
-            if (cursor.moveToFirst()) {
+            if (cursor.moveToFirst()) { // Si se pudo acceder al Content Provider, mostrar los datos encontrados en el cursor
                 val sb = StringBuilder("Datos de $label encontrados:\n\n")
                 do {
-                    val matricula = cursor.getString(cursor.getColumnIndexOrThrow("matricula"))
-                    val type = cursor.getString(cursor.getColumnIndexOrThrow("dataType"))
-                    val json = cursor.getString(cursor.getColumnIndexOrThrow("data"))
+                    val matricula = cursor.getString(cursor.getColumnIndexOrThrow("matricula")) // Obtener los datos del cursor
+                    val type = cursor.getString(cursor.getColumnIndexOrThrow("dataType")) // Obtener los datos del cursor
+                    val json = cursor.getString(cursor.getColumnIndexOrThrow("data")) // Obtener los datos del cursor
                     
-                    sb.append("Matrícula: $matricula\n")
-                    sb.append("Tipo: $type\n")
-                    sb.append("JSON: ${if (json.length > 200) json.substring(0, 200) + "..." else json}\n\n")
-                } while (cursor.moveToNext())
-                cursor.close()
-                sb.toString()
+                    sb.append("Matrícula: $matricula\n") // Mostrar los datos en el StringBuilder
+                    sb.append("Tipo: $type\n") // Mostrar los datos en el StringBuilder
+                    sb.append("JSON: ${if (json.length > 200) json.substring(0, 200) + "..." else json}\n\n") // Mostrar los datos en el StringBuilder
+                } while (cursor.moveToNext()) // Avanzar al siguiente registro en el cursor
+                cursor.close() // Cerrar el cursor
+                sb.toString() // Convertir el StringBuilder a String
             } else {
-                cursor.close()
-                "No se encontraron datos de $label para la matrícula $TEST_MATRICULA en el Provider."
+                cursor.close() // Cerrar el cursor si no hay datos encontrados
+                "No se encontraron datos de $label para la matrícula $TEST_MATRICULA en el Provider." // Mostrar mensaje de error en Toast
             }
-        } catch (e: SecurityException) {
+        } catch (e: SecurityException) { // Si no se pudo acceder al Content Provider, mostrar mensaje de error en Toast
             "ERROR DE SEGURIDAD: No tienes permiso para leer el Content Provider. Solicita los permisos primero.\nDetalle: ${e.message}"
         } catch (e: Exception) {
             "Error inesperado: ${e.message}"
         }
     }
 
+    // 4. INSERTAR DATOS (PRUEBA DE ESCRITURA)
+
     private fun testInsert(): String {
         return try {
-            val values = ContentValues().apply {
+            val values = ContentValues().apply { // Crear un ContentValues para insertar datos en la base de datos de la app principal
                 put("matricula", "CLIENTE_TEST")
                 put("dataType", "TEST")
                 put("data", "{'mensaje': 'Insertado desde App Cliente'}")
                 put("lastUpdated", System.currentTimeMillis())
             }
 
-            val uri = contentResolver.insert(CONTENT_URI_CARGA, values)
+            val uri = contentResolver.insert(CONTENT_URI_CARGA, values) // Intentar insertar datos en la base de datos de la app principal
             if (uri != null) {
                 "¡ÉXITO! Se insertó un registro de prueba en la base de datos de la app principal.\nURI devuelta: $uri"
             } else {
